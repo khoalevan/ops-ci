@@ -1,0 +1,21 @@
+steps:
+
+  detect:
+    image: alpine
+    commands:
+      - |
+        if [ -f Dockerfile ]; then
+          echo STACK=docker >> build.env
+        elif [ -f build.gradle ] || [ -f gradlew ]; then
+          echo STACK=java-gradle >> build.env
+        elif [ -f pom.xml ]; then
+          echo STACK=java-maven >> build.env
+        elif [ -f package.json ]; then
+          echo STACK=node >> build.env
+        elif [ -f go.mod ]; then
+          echo STACK=go >> build.env
+        elif [ -f requirements.txt ]; then
+          echo STACK=python >> build.env
+        else
+          echo STACK=unknown >> build.env
+        fi

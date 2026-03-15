@@ -11,6 +11,10 @@ services:
       WOODPECKER_GITHUB_CLIENT: Ov23lisJicq6T199HtYj
       WOODPECKER_GITHUB_SECRET: 057abcd3adb951ed1521ad34ada88c07739b24f6
       WOODPECKER_AGENT_SECRET: supersecret
+      WOODPECKER_REPOS_TRUSTED: khoalevan/ops-ci
+      WOODPECKER_CONFIG_BACKEND: git
+      WOODPECKER_CONFIG_BACKEND_GIT_REMOTE: https://github.com/khoalevan/ops-ci
+      WOODPECKER_CONFIG_BACKEND_GIT_BRANCH: main
     volumes:
       - woodpecker-server-data:/var/lib/woodpecker/
 
