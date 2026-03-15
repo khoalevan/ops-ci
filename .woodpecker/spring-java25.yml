@@ -1,0 +1,58 @@
+# Chỉ cho phép file này chạy nếu Repo gọi đến gửi đúng biến môi trường TEMPLATE_NAME=spring-java25
+when:
+  - evaluate: 'TEMPLATE_NAME == "spring-java25"'
+
+steps:
+
+  # 1. Kéo Source Code của Microservice về
+  clone-source-code:
+    image: alpine/git
+    commands:
+      # Lấy link từ biến môi trường TRIGGER_REPO_CLONE_URL mà repo con truyền sang
+      - git clone ${TRIGGER_REPO_CLONE_URL} source-code
+      - cd source-code
+      # Chuyển nhánh về đúng nhánh đang push ở repo con (ví dụ main, dev)
+      - git checkout ${TRIGGER_COMMIT_BRANCH}
+
+  # 2. Build ứng dụng Spring Boot bằng JDK 25
+  build-java25:
+    image: eclipse-temurin:25-jdk
+    volumes:
+      - gradle-cache:/root/.gradle
+    commands:
+      # Chạy lệnh Gradle bên trong thư mục source-code
+      - cd source-code
+      - chmod +x gradlew
+      - ./gradlew build -x test --no-daemon --build-cache
+
+  # 3. Tạo Dockerfile tự động chuẩn xác nhất
+  prepare-dockerfile:
+    image: alpine
+    commands:
+      - cd source-code
+      - |
+        cat <<EOF > Dockerfile
+        FROM eclipse-temurin:25-jre
+        WORKDIR /app
+        COPY build/libs/*.jar app.jar
+        ENTRYPOINT ["java","-jar","app.jar"]
+        EOF
+      # Chuyển Dockerfile ra ngoài để bước sau Docker Plugin build
+      - cp Dockerfile ../Dockerfile
+      - cp -r build/libs ../build_libs
+
+  # 4. Push Image (Dùng Registry và thông tin repo con)
+  docker-publish:
+    image: woodpeckerci/plugin-docker-buildx
+    settings:
+      # Đặt tên image giống hệ repo con: ví dụ khoalevan/hello-world
+      repo: ${TRIGGER_REPO_OWNER}/${TRIGGER_REPO_NAME}
+      tags:
+        - ${TRIGGER_COMMIT_SHA}
+        - latest
+      username:
+        from_secret: DOCKER_USERNAME
+      password:
+        from_secret: DOCKER_PASSWORD
+    # Yêu cầu Buildx lấy Dockerfile ở thư mục gốc và file jar ở mục build_libs
+    commands: [] # Bỏ trống để Buildx chạy

@@ -1,4 +1,0 @@
-include:
-  - ../templates/detect-stack.yml
-  - ../templates/build-gradle.yml
-  - ../templates/docker-publish.yml

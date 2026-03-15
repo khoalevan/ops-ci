@@ -6,7 +6,7 @@ services:
       - 8000:8000
     environment:
       WOODPECKER_OPEN: "true"
-      WOODPECKER_HOST: https://engagement-gains-nat-endif.trycloudflare.com/
+      WOODPECKER_HOST: https://mobility-improve-chemical-leslie.trycloudflare.com
       WOODPECKER_GITHUB: true
       WOODPECKER_GITHUB_CLIENT: Ov23lisJicq6T199HtYj
       WOODPECKER_GITHUB_SECRET: 057abcd3adb951ed1521ad34ada88c07739b24f6
