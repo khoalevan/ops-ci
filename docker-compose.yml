@@ -1,0 +1,28 @@
+services:
+
+  woodpecker-server:
+    image: woodpeckerci/woodpecker-server
+    ports:
+      - 8000:8000
+    environment:
+      WOODPECKER_OPEN: "true"
+      WOODPECKER_HOST: https://engagement-gains-nat-endif.trycloudflare.com/
+      WOODPECKER_GITHUB: true
+      WOODPECKER_GITHUB_CLIENT: Ov23lisJicq6T199HtYj
+      WOODPECKER_GITHUB_SECRET: 057abcd3adb951ed1521ad34ada88c07739b24f6
+      WOODPECKER_AGENT_SECRET: supersecret
+    volumes:
+      - woodpecker-server-data:/var/lib/woodpecker/
+
+  woodpecker-agent:
+    image: woodpeckerci/woodpecker-agent
+    depends_on:
+      - woodpecker-server
+    environment:
+      WOODPECKER_SERVER: woodpecker-server:9000
+      WOODPECKER_AGENT_SECRET: supersecret
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+
+volumes:
+  woodpecker-server-data:

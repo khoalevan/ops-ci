@@ -1,0 +1,32 @@
+steps:
+
+  clone:
+    image: alpine/git
+    commands:
+      - git clone https://github.com/khoalevan/springweb.git
+      - cd springweb
+
+  build:
+    image: eclipse-temurin:25-jdk
+    commands:
+      - cd springweb
+      - chmod +x gradlew
+      - ./gradlew build -x test
+
+  docker:
+    image: woodpeckerci/plugin-docker-buildx
+    settings:
+      repo: khoalevan/springweb
+
+      tags:
+        - ${CI_COMMIT_SHA}
+        - latest
+
+      dockerfile: springweb/Dockerfile
+      context: springweb
+
+      username:
+        from_secret: DOCKER_USERNAME
+
+      password:
+        from_secret: DOCKER_PASSWORD
