@@ -1,6 +1,6 @@
-# Chỉ cho phép file này chạy nếu Repo gọi đến gửi đúng biến môi trường TEMPLATE_NAME=spring-java25
 when:
-  - evaluate: 'TEMPLATE_NAME == "spring-java25"'
+  - event: manual
+    evaluate: 'TEMPLATE_NAME == "spring-java25"'
 
 steps:
 
